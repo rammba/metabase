@@ -29,6 +29,7 @@
       (update :fields #(map column-input %))))
 
 (defn generate-sample-prompts
+  "Generate suggested propmpts for instance of Metabot."
   [metabot-id]
   (lib.metadata.jvm/with-metadata-provider-cache
     (let [cards (metabot-v3.tools.u/get-metrics-and-models metabot-id)
@@ -56,5 +57,6 @@
         (t2/insert! :model/MetabotPrompt model-prompts)))))
 
 (defn delete-all-metabot-prompts
+  "Drop suggested propmpts for instance of Metabot."
   [metabot-id]
   (t2/delete! :model/MetabotPrompt {:where [:= :metabot_id metabot-id]}))
