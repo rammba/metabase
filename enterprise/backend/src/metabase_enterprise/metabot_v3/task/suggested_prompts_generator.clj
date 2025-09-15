@@ -25,7 +25,8 @@
         metabot (t2/select-one :model/Metabot :entity_id metabot-eid)
         metabot-id (:id metabot)
         suggested-prompts-cnt (t2/count :model/MetabotPrompt :metabot_id metabot-id)]
-    (if (zero? suggested-prompts-cnt)
+    (if (and (zero? suggested-prompts-cnt)
+             (:use_verified_content metabot))
       (do
         (log/info "No suggested prompts found. Generating suggested prompts.")
         (metabot-v3.suggested-prompts/generate-sample-prompts metabot-id)
