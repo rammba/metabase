@@ -150,11 +150,12 @@
                             [:and true])
         base-query {:select [:report_card.*]
                     :from   [[:report_card]]
-                    :where  [:and
-                             collection-filter
-                             [:in :type [:inline ["metric" "model"]]]
-                             [:= :archived false]
-                             (collection/visible-collection-filter-clause :collection_id)]}]
+                    :where [:and
+                            collection-filter
+                            [:in :type [:inline ["metric" "model"]]]
+                            [:= :archived false]
+                            (when api/*current-user-id*
+                              (collection/visible-collection-filter-clause :collection_id))]}]
     (if (and use-verified-content? (premium-features/has-feature? :content-verification))
       (-> base-query
           (assoc :left-join [[:moderation_review :mr] [:and
