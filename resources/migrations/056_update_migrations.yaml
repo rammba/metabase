@@ -665,7 +665,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: use_verified_content
-                  value: TRUE
+                  valueBoolean: true
             where: entity_id = 'metabotmetabotmetabot'
       rollback:
 
