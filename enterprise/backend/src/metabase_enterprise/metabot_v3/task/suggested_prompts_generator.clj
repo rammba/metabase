@@ -40,7 +40,8 @@
 
 (defmethod task/init! ::SuggestedPromptsGenerator
   [_]
-  (when (premium-features/has-feature? :metabot-v3)
+  (when (and (premium-features/has-feature? :metabot-v3)
+             (premium-features/has-feature? :content-verification))
     (let [job
           (jobs/build
            (jobs/of-type SuggestedPromptsGenerator)
