@@ -17,6 +17,8 @@ export function GenerateSqlQueryButton({
   const request = getRequest(query, selectedQueryText);
 
   const handleClick = async () => {
+    trackMetabotSqlClicked();
+
     if (request == null) {
       return;
     }
@@ -25,7 +27,6 @@ export function GenerateSqlQueryButton({
       return;
     }
 
-    trackMetabotSqlClicked();
     onGenerateQuery(getQueryText(request.prompt, data.generated_sql));
   };
 
