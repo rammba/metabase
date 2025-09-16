@@ -135,7 +135,6 @@ export const getSteps = createSelector(
 
     const regularSteps: SetupStep[] = [
       "welcome",
-      "language",
       "user_info",
       "usage_question",
       ...maybeAddStep("db_connection", shouldShowDBConnectionStep),
