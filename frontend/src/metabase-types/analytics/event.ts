@@ -367,6 +367,15 @@ export type XRaySavedEvent = ValidateEvent<{
 
 export type XRayEvent = XRayClickedEvent | XRaySavedEvent;
 
+export type RevertVersionEvent = ValidateEvent<{
+  event: "revert_version_clicked";
+  event_detail: "card" | "dashboard";
+}>;
+
+export type LearnAboutDataClickedEvent = ValidateEvent<{
+  event: "learn_about_our_data_clicked";
+}>;
+
 export type EmbedWizardEvent =
   | EmbedWizardExperienceSelectedEvent
   | EmbedWizardResourceSelectedEvent
@@ -423,4 +432,6 @@ export type SimpleEvent =
   | DocumentReplaceCardEvent
   | DocumentUpdatedEvent
   | DocumentPrintEvent
-  | XRayEvent;
+  | XRayEvent
+  | RevertVersionEvent
+  | LearnAboutDataClickedEvent;
