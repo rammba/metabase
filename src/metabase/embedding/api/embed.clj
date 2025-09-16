@@ -26,8 +26,8 @@
    [metabase.query-processor.pivot :as qp.pivot]
    [metabase.query-processor.schema :as qp.schema]
    [metabase.tiles.api :as api.tiles]
-   [metabase.tiles.util :as tiles.util]
    [metabase.util :as u]
+   [metabase.util.field-ref :as util.field-ref]
    [metabase.util.json :as json]
    [metabase.util.malli :as mu]
    [metabase.util.malli.schema :as ms]
@@ -330,8 +330,8 @@
   (let [unsigned   (unsign-and-translate-ids token)
         card-id    (embedding.jwt/get-in-unsigned-token-or-throw unsigned [:resource :question])
         parameters (json/decode+kw parameters)
-        lat-field    (tiles.util/decode-field-ref lat-field)
-        lon-field    (tiles.util/decode-field-ref lon-field)]
+        lat-field    (util.field-ref/decode-field-ref-from-url lat-field)
+        lon-field    (util.field-ref/decode-field-ref-from-url lon-field)]
     (api.embed.common/check-embedding-enabled-for-card card-id)
     (api.tiles/process-tiles-query-for-card card-id parameters zoom x y lat-field lon-field)))
 
@@ -350,6 +350,6 @@
   (let [unsigned     (unsign-and-translate-ids token)
         dashboard-id (embedding.jwt/get-in-unsigned-token-or-throw unsigned [:resource :dashboard])
         parameters   (json/decode+kw parameters)
-        lat-field    (tiles.util/decode-field-ref lat-field)
-        lon-field    (tiles.util/decode-field-ref lon-field)]
+        lat-field    (util.field-ref/decode-field-ref-from-url lat-field)
+        lon-field    (util.field-ref/decode-field-ref-from-url lon-field)]
     (api.tiles/process-tiles-query-for-dashcard dashboard-id dashcard-id card-id parameters zoom x y lat-field lon-field)))
