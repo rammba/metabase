@@ -28,33 +28,37 @@
       (select-keys [:name :description :fields])
       (update :fields #(map column-input %))))
 
+(def ^:private default-opts
+  {:limit 20})
+
 (defn generate-sample-prompts
   "Generate suggested propmpts for instance of Metabot."
-  [metabot-id]
-  (lib.metadata.jvm/with-metadata-provider-cache
-    (let [cards (metabot-v3.tools.u/get-metrics-and-models metabot-id)
-          {metrics :metric, models :model}
-          (->> (for [[[card-type database-id] group-cards] (group-by (juxt :type :database_id) cards)
-                     detail (map (fn [detail card] (assoc detail ::origin card))
-                                 (metabot-v3.dummy-tools/cards-details card-type database-id group-cards nil)
-                                 group-cards)]
-                 detail)
-               (group-by :type))
-          metric-inputs (map metric-input metrics)
-          model-inputs (map model-input models)
-          {:keys [table_questions metric_questions]}
-          (metabot-v3.client/generate-example-questions {:metrics metric-inputs, :tables model-inputs})
-          ->prompt (fn [{:keys [questions]} {::keys [origin]}]
-                     (let [base {:metabot_id metabot-id
-                                 :model      (:type origin)
-                                 :card_id    (:id origin)}]
-                       (map #(assoc base :prompt %) questions)))
-          metric-prompts (mapcat ->prompt metric_questions metrics)
-          model-prompts (mapcat ->prompt table_questions models)]
-      (when (seq metric-prompts)
-        (t2/insert! :model/MetabotPrompt metric-prompts))
-      (when (seq model-prompts)
-        (t2/insert! :model/MetabotPrompt model-prompts)))))
+  [metabot-id & {:as opts}]
+  (let [opts (merge default-opts opts)]
+    (lib.metadata.jvm/with-metadata-provider-cache
+      (let [cards (metabot-v3.tools.u/get-metrics-and-models metabot-id opts)
+            {metrics :metric, models :model}
+            (->> (for [[[card-type database-id] group-cards] (group-by (juxt :type :database_id) cards)
+                       detail (map (fn [detail card] (assoc detail ::origin card))
+                                   (metabot-v3.dummy-tools/cards-details card-type database-id group-cards nil)
+                                   group-cards)]
+                   detail)
+                 (group-by :type))
+            metric-inputs (map metric-input metrics)
+            model-inputs (map model-input models)
+            {:keys [table_questions metric_questions]}
+            (metabot-v3.client/generate-example-questions {:metrics metric-inputs, :tables model-inputs})
+            ->prompt (fn [{:keys [questions]} {::keys [origin]}]
+                       (let [base {:metabot_id metabot-id
+                                   :model      (:type origin)
+                                   :card_id    (:id origin)}]
+                         (map #(assoc base :prompt %) questions)))
+            metric-prompts (mapcat ->prompt metric_questions metrics)
+            model-prompts (mapcat ->prompt table_questions models)]
+        (when (seq metric-prompts)
+          (t2/insert! :model/MetabotPrompt metric-prompts))
+        (when (seq model-prompts)
+          (t2/insert! :model/MetabotPrompt model-prompts))))))
 
 (defn delete-all-metabot-prompts
   "Drop suggested propmpts for instance of Metabot."
