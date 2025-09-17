@@ -21,6 +21,7 @@ export interface MentionCommandProps {
   model?: string;
   document?: Document | null;
   label?: string;
+  href?: string;
 }
 
 export const MentionPluginKey = new PluginKey("mention");
@@ -48,6 +49,7 @@ export const MentionExtension = Extension.create<MentionOptions>({
           range: Range;
           props: MentionCommandProps;
         }) => {
+          console.log("props", props);
           if (props.id && props.model) {
             editor
               .chain()
@@ -59,6 +61,7 @@ export const MentionExtension = Extension.create<MentionOptions>({
                   entityId: props.id,
                   model: props.model,
                   label: props.label,
+                  // href: props.href,
                 },
               })
               .insertContent(" ")

@@ -155,6 +155,10 @@ export const SmartLink = Node.create<{
         default: null,
         parseHTML: (element) => element.getAttribute("data-label"),
       },
+      href: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-href"),
+      },
     };
   },
 
@@ -170,8 +174,9 @@ export const SmartLink = Node.create<{
     ];
   },
 
-  renderHTML({ node }) {
+  renderHTML({ node, HTMLAttributes }) {
     const { entityId, model, label, href } = node.attrs;
+    console.log("HTMLAttributes", HTMLAttributes);
 
     return [
       "a",
@@ -335,6 +340,7 @@ export const SmartLinkComponent = memo(
         const nextLabel = entity.name as string;
         const entityUrlableModel = entityToUrlableModel(entity, model);
         const nextHref = modelToUrl(entityUrlableModel);
+        console.log({ nextLabel, nextHref });
         updateAttributes({ label: nextLabel, href: nextHref });
       }
     }, [entity, model, entityId, label, href, updateAttributes]);

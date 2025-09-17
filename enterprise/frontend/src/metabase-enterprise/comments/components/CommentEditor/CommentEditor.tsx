@@ -119,6 +119,7 @@ export const CommentEditor = ({
       onUpdate: ({ editor }) => {
         const doc = editor.getText();
         setContent(doc);
+        debugger;
         if (onChange) {
           onChange(editor.getJSON() as DocumentContent);
         }

@@ -39,6 +39,7 @@ const MentionSuggestionComponent = forwardRef<
   const document = useSelector(getCurrentDocument);
   const onSelectEntity = useCallback(
     (item: { id: number | string; model: string; label?: string }) => {
+      debugger;
       command({
         id: item.id,
         model: item.model,
